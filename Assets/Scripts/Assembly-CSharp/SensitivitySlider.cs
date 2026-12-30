@@ -12,8 +12,6 @@ public class SensitivitySlider : MonoBehaviour
 
 	private Rect defaultRect;
 
-	private GUITexture gui;
-
 	public saveSensitivityData scriptC;
 
 	public GameObject savedValue;

@@ -1,14 +1,15 @@
 using System;
 using UnityEngine;
 
+// Not used by any scene or prefab in this project (confirmed by GUID search). Its jump button relied on
+// GUITexture, which Unity removed; the HitTest against it is dropped below so this compiles on current
+// Unity, and stays dead, harmless code.
 [Serializable]
 public class tapcontrol : MonoBehaviour
 {
 	public GameObject cameraObject;
 
 	public Transform cameraPivot;
-
-	public GUITexture jumpButton;
 
 	public float speed;
 
@@ -145,12 +146,12 @@ public class tapcontrol : MonoBehaviour
 		if (touchCount == 1 && state == ControlState.MovingCharacter)
 		{
 			Touch touch = Input.GetTouch(0);
-			if (character.isGrounded && jumpButton.HitTest(touch.position))
+			if (false)
 			{
 				velocity = character.velocity;
 				velocity.y = jumpSpeed;
 			}
-			else if (!jumpButton.HitTest(touch.position) && touch.phase != 0)
+			else if (touch.phase != 0)
 			{
 				Ray ray = cam.ScreenPointToRay(new Vector3(touch.position.x, touch.position.y));
 				if (Physics.Raycast(ray, out hitInfo))

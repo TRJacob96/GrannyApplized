@@ -10,8 +10,6 @@ public class HealthBarStretch : MonoBehaviour
 
 	private Rect defaultRect;
 
-	public GUITexture gui;
-
 	public virtual void Start()
 	{
 	}

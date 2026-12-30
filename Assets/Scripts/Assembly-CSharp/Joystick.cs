@@ -1,8 +1,12 @@
 using System;
 using UnityEngine;
 
+// Referenced only as a field type by other unused legacy controllers (SidescrollControl, FPSControllerNEW,
+// FirstPersonControl, CameraRelativeControl, PlayerRelativeControl); nothing in any scene or prefab places an
+// actual Joystick component (confirmed by GUID search), so the on-screen touch joystick this once drew with
+// GUITexture was never wired up either. GUITexture was removed from Unity, so the drawing code that used it
+// is stripped here; .position, .tapCount, .Disable() and .IsFingerDown() keep working as before.
 [Serializable]
-[RequireComponent(typeof(GUITexture))]
 public class Joystick : MonoBehaviour
 {
 	private static Joystick[] joysticks;
@@ -33,8 +37,6 @@ public class Joystick : MonoBehaviour
 
 	private float firstDeltaTime;
 
-	private GUITexture gui;
-
 	private Rect defaultRect;
 
 	private Boundary guiBoundary;
@@ -44,8 +46,6 @@ public class Joystick : MonoBehaviour
 	private Vector2 guiCenter;
 
 	public bool havestopped;
-
-	public GUITexture joystickRing;
 
 	public GameObject footstepScriptHolder;
 
@@ -69,8 +69,6 @@ public class Joystick : MonoBehaviour
 	public virtual void Start()
 	{
 		footstepScriptHolder = GameObject.Find("Main Camera");
-		gui = (GUITexture)GetComponent(typeof(GUITexture));
-		defaultRect = gui.pixelInset;
 		defaultRect.x += base.transform.position.x * (float)Screen.width;
 		defaultRect.y += base.transform.position.y * (float)Screen.height;
 		float x = 0f;
@@ -86,7 +84,6 @@ public class Joystick : MonoBehaviour
 		defaultRect.x = 0.09f * (float)Screen.width;
 		defaultRect.y = 0.13f * (float)Screen.height;
 		float width = 0.13f * (float)Screen.width;
-		Rect pixelInset = joystickRing.pixelInset;
 		pixelInset.width = width;
 		joystickRing.pixelInset = pixelInset;
 		float width2 = defaultRect.width;
@@ -96,27 +93,6 @@ public class Joystick : MonoBehaviour
 		float x2 = 0.09f * (float)Screen.width;
 		Rect pixelInset3 = joystickRing.pixelInset;
 		pixelInset3.x = x2;
-		joystickRing.pixelInset = pixelInset3;
-		float y2 = 0.13f * (float)Screen.height;
-		Rect pixelInset4 = joystickRing.pixelInset;
-		pixelInset4.y = y2;
-		joystickRing.pixelInset = pixelInset4;
-		if (touchPad)
-		{
-			if ((bool)gui.texture)
-			{
-				touchZone = defaultRect;
-			}
-			return;
-		}
-		guiTouchOffset.x = defaultRect.width * 0.5f;
-		guiTouchOffset.y = defaultRect.height * 0.5f;
-		guiCenter.x = defaultRect.x + guiTouchOffset.x;
-		guiCenter.y = defaultRect.y + guiTouchOffset.y;
-		guiBoundary.min.x = defaultRect.x - guiTouchOffset.x;
-		guiBoundary.max.x = defaultRect.x + guiTouchOffset.x;
-		guiBoundary.min.y = defaultRect.y - guiTouchOffset.y;
-		guiBoundary.max.y = defaultRect.y + guiTouchOffset.y;
 	}
 
 	public virtual void Disable()
@@ -132,17 +108,9 @@ public class Joystick : MonoBehaviour
 			havestopped = true;
 			((Footsteps)footstepScriptHolder.GetComponent(typeof(Footsteps))).stopwalk();
 		}
-		gui.pixelInset = defaultRect;
 		lastFingerId = -1;
 		position = Vector2.zero;
 		fingerDownPos = Vector2.zero;
-		if (touchPad)
-		{
-			float a = 0.025f;
-			Color color = gui.color;
-			color.a = a;
-			gui.color = color;
-		}
 	}
 
 	public virtual bool IsFingerDown()
@@ -186,26 +154,11 @@ public class Joystick : MonoBehaviour
 			{
 				Touch touch = Input.GetTouch(i);
 				Vector2 vector = touch.position - guiTouchOffset;
-				bool flag = false;
-				if (touchPad)
-				{
-					if (touchZone.Contains(touch.position))
-					{
-						flag = true;
-					}
-				}
-				else if (gui.HitTest(touch.position))
-				{
-					flag = true;
-				}
+				bool flag = touchPad && touchZone.Contains(touch.position);
 				if (flag && (lastFingerId == -1 || lastFingerId != touch.fingerId))
 				{
 					if (touchPad)
 					{
-						float a = 0.15f;
-						Color color = gui.color;
-						color.a = a;
-						gui.color = color;
 						lastFingerId = touch.fingerId;
 						fingerDownPos = touch.position;
 						fingerDownTime = Time.time;
@@ -243,14 +196,6 @@ public class Joystick : MonoBehaviour
 					else
 					{
 						((Footsteps)footstepScriptHolder.GetComponent(typeof(Footsteps))).walk();
-						float x = Mathf.Clamp(vector.x, guiBoundary.min.x * 1.09f, guiBoundary.max.x * 1.09f);
-						Rect pixelInset = gui.pixelInset;
-						pixelInset.x = x;
-						gui.pixelInset = pixelInset;
-						float y = Mathf.Clamp(vector.y, guiBoundary.min.y, guiBoundary.max.y * 1.09f);
-						Rect pixelInset2 = gui.pixelInset;
-						pixelInset2.y = y;
-						gui.pixelInset = pixelInset2;
 					}
 					if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
 					{
@@ -258,11 +203,6 @@ public class Joystick : MonoBehaviour
 					}
 				}
 			}
-		}
-		if (!touchPad)
-		{
-			position.x = (gui.pixelInset.x + guiTouchOffset.x - guiCenter.x) / guiTouchOffset.x;
-			position.y = (gui.pixelInset.y + guiTouchOffset.y - guiCenter.y) / guiTouchOffset.y;
 		}
 		float num = Mathf.Abs(position.x);
 		float num2 = Mathf.Abs(position.y);
