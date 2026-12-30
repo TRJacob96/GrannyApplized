@@ -63,8 +63,6 @@ public class endDay : MonoBehaviour
 
 	public GameObject carButton;
 
-	public GUITexture trapButtonGUI;
-
 	public GameObject trapButton;
 
 	public GameObject trapBar;
@@ -159,7 +157,7 @@ public class endDay : MonoBehaviour
 		carButton.SetActive(false);
 		trapButton.SetActive(true);
 		trapBar.SetActive(true);
-		trapButtonGUI.enabled = false;
+		trapButton.SetActive(false);
 		((EnemyAIGranny)Granny.GetComponent(typeof(EnemyAIGranny))).playerGetCaught = false;
 		((EnemyAIGranny)Granny.GetComponent(typeof(EnemyAIGranny))).attackingPlayer = false;
 		((EnemyAIGranny)Granny.GetComponent(typeof(EnemyAIGranny))).huntPlayer = false;
