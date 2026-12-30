@@ -24,3 +24,13 @@ Numbers to tune: top of `GrandpaShell.cs` and `GrandpaAI.cs`.
    (free Apple ID, valid for 7 days), or with your own developer account.
 
 Not tested: none of this has been run in Unity or on a device yet.
+
+## Unity Build Automation (iOS)
+
+In the Unity Dashboard make an iOS build target for this repository and set:
+
+- Pre-export method: `GrandpaMod.BuildIos.PreExport` (sets the bundle id `com.jkdhorror.grannygrandpa`,
+  IL2CPP, iPhone + iPad, landscape).
+- Unity version: 2020.3 LTS (the project is 2018.2 and is upgraded on import; the scripts handle both).
+- Apple signing: Build Automation needs an Apple Developer certificate and provisioning profile uploaded
+  under the project's Credentials. Without a paid developer account it cannot make an installable iOS build.

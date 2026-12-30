@@ -11,7 +11,13 @@ namespace GrandpaMod
     {
         public const string BundleId = "com.jkdhorror.grannygrandpa";
 
-        public static void Build()
+        // Unity Build Automation: set this as the "Pre-export method" and it does the building itself
+        public static void PreExport()
+        {
+            Prepare();
+        }
+
+        static void Prepare()
         {
             PlayerSettings.productName = "Granny";
             PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.iOS, BundleId);
@@ -20,6 +26,11 @@ namespace GrandpaMod
             PlayerSettings.iOS.targetOSVersionString = "12.0";
             PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneAndiPad;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+        }
+
+        public static void Build()
+        {
+            Prepare();
 
             List<string> scenes = new List<string>();
             foreach (EditorBuildSettingsScene s in EditorBuildSettings.scenes)
